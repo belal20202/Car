@@ -1,0 +1,23 @@
+name: unzip
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          f=$(ls -t *.zip 2>/dev/null | head -n 1)
+          if [ -z "$f" ]; then
+            echo "::error::لا يوجد ملف zip، ارفعه إلى الصفحة الرئيسية ثم أعد التشغيل"
+            exit 1
+          fi
+          rm -rf models scripts shaders fonts tools screenshots
+          unzip -o "$f"
+          rm -f *.zip
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add -A
+          git commit -m "update game"
+          git push
